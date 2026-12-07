@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## 07/12/2026 — Cadastro de "TDAH Descomplicado" no catálogo
+
+- Incluído no seed do EstanteApp (`app/main/db/seed.ts`) o item **TDAH Descomplicado** na categoria `01_TDAH`, status `rascunho`, apontando para `01_TDAH/TDAH-Descomplicado_ebook.html` (arquivo ainda pendente).
+- Origem do cadastro: produto descrito na landing do repo `tdah-descomplicado` (kit de 3 módulos + guia de áudio de resgate, checkout Cakto).
+- Nenhum arquivo foi movido para `conteudo/`; a entrada de conteúdo continua aguardando produção, revisão e aprovação explícita do usuário, conforme o fluxo editorial.
+- Inventário atualizado com o item como candidato (sem autorizar publicação).
+
 ## 01/08/2026 — Organização editorial inicial
 
 - Criado o inventário de materiais em `INVENTARIO-DE-MATERIAIS.md`.

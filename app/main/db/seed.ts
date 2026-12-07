@@ -46,6 +46,13 @@ const SEED: SeedCategory[] = [
         href: "01_TDAH/Cartilha-TDAH-ABP_PDF-REAL.pdf",
         status: "verificar",
       },
+      {
+        title: "TDAH Descomplicado",
+        kind: "Kit · 3 módulos + áudios",
+        desc: "Kit atrito zero da landing do repo tdah-descomplicado (hiperfoco, segundo cérebro e planejamento não linear + guia de áudio de resgate). Vendido pela Cakto. Arquivo do ebook pendente: entra em conteudo/ só após produção, revisão e aprovação explícita.",
+        href: "01_TDAH/TDAH-Descomplicado_ebook.html",
+        status: "rascunho",
+      },
     ],
   },
   {
