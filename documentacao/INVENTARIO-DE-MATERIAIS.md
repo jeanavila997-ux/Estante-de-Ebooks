@@ -1,6 +1,6 @@
 # Inventário de materiais e fluxo editorial
 
-> Atualizado em 01/08/2026. Este inventário classifica os materiais preservados em `Plano e Ideias/arquivos variados/`; não autoriza publicação, distribuição ou cópia para `conteudo/`.
+> Atualizado em 07/12/2026. Este inventário classifica os materiais preservados em `Plano e Ideias/arquivos variados/`; não autoriza publicação, distribuição ou cópia para `conteudo/`.
 
 ## Fonte editorial oficial
 
@@ -12,6 +12,7 @@ Os itens abaixo podem ser avaliados editorialmente. Eles continuam sendo apenas 
 
 | Grupo | Referência preservada | Formato | Observação |
 | --- | --- | --- | --- |
+| TDAH | `tdah-descomplicado (repo GitHub) — kit descrito na landing, cadastrado no seed` | — | Cadastro no catálogo em 07/12/2026 como `01_TDAH/TDAH-Descomplicado_ebook.html` (rascunho); arquivo do ebook pendente de produção e aprovação. |
 | TDAH | `tdah-descomplicado-docs/ebooks/01_TDAH/Cartilha-TDAH-ABP_PDF-REAL.pdf` | PDF | Candidato; exige revisão de direitos e conteúdo. |
 | TDAH | `tdah-descomplicado-docs/ebooks/01_TDAH/TDAH-Depois-dos-40_PDF-REAL.pdf` | PDF | Candidato; há versões HTML relacionadas. |
 | TDAH | `tdah-descomplicado-docs/ebooks/01_TDAH/TDAH-na-Vida-Real_PDF-REAL.pdf` | PDF | Candidato; exige revisão. |
