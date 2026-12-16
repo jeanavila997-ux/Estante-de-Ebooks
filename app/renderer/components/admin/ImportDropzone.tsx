@@ -6,7 +6,7 @@ import { Input } from "../ui/Input";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 
-const ACCEPT = ".pdf,.html,.htm,.md";
+const ACCEPT = ".pdf,.html,.htm,.md,.txt,.epub";
 
 interface QueueItem {
   file: File;

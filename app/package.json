@@ -24,6 +24,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.12",
+    "epubjs": "^0.3.93",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.408.0",
     "marked": "^18.0.7",

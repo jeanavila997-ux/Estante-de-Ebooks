@@ -91,6 +91,18 @@ export default {
           "45%": { opacity: "0.38" },
           to: { opacity: "0" },
         },
+        "page-out-next": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-103%)" },
+        },
+        "page-out-prev": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(103%)" },
+        },
+        "route-in": {
+          from: { opacity: "0", transform: "translateY(10px) scale(0.995)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -99,6 +111,9 @@ export default {
         "flip-next": "flip-next 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
         "flip-prev": "flip-prev 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
         "flip-shade": "flip-shade 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
+        "page-out-next": "page-out-next 0.43s cubic-bezier(0.4, 0, 0.2, 1) forwards",
+        "page-out-prev": "page-out-prev 0.43s cubic-bezier(0.4, 0, 0.2, 1) forwards",
+        "route-in": "route-in 0.26s cubic-bezier(0.33, 0, 0.2, 1) both",
       },
     },
   },

@@ -84,3 +84,17 @@ Feito a partir da revisão do repositório público no GitHub (após merge do PR
 - Documentação (README do app, AGENTS.md) atualizada.
 - Arquivos `.env` locais criados na máquina do usuário com a senha escolhida — fora do repositório.
 - Validado com `npm run typecheck` e `npm run build`.
+
+## 2026-12-16 — Leitores multi-formato: EPUB, TXT (PDF, HTML, MD já existentes)
+
+- **EPUB nativo** (`epubjs@0.3.93`): novo `EpubReader.tsx` com folha de papel, slide de
+  virada (0,43), temas claro/sépia/noite, zoom de fonte, teclado, bordas clicáveis,
+  swipe de trackpad e progresso por `locations` (restaura a posição salva).
+  O conteúdo do EPUB nunca executa scripts (iframe sandboxed).
+- **TXT**: novo `TxtReader.tsx` — texto escapa para <p> e vai ao `PagedReader`
+  (herda colunas CSS + virada de folha em 3D de graça).
+- Backend: `ALLOWED_EXTENSIONS` + `detectFormat` + `openEbookContent` entregam
+  EPUB como bytes e TXT como texto.
+- Uploads (admin): aceita também `.epub` e `.txt` (dropzone e label da categoria).
+- Rotações de página do app: `animate-route-in` (slide+fade) na troca de telas.
+- Teste real: "TDAH Depois dos 40 — Nova Edição" (EPUB do acervo) no banco da máquina.
