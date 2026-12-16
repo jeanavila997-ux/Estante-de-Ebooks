@@ -126,55 +126,67 @@ const SEED: SeedCategory[] = [
 
 /**
  * Senha inicial do ADMIN: variável de ambiente ESTANTE_ADMIN_PASSWORD,
- * senão uma senha legível aleatória (impressa uma única vez no console).
- * Nenhuma senha padrão é fixada no código-fonte.
+ * senão uma senha legível aleatória. Nenhuma senha padrão é fixada no
+ * código-fonte. A senha aleatória obriga a troca no primeiro login.
  */
-function adminPassword(): string {
+function adminPassword(): { senha: string; gerada: boolean } {
   const fromEnv = process.env.ESTANTE_ADMIN_PASSWORD;
-  if (fromEnv && fromEnv.length >= 6) return fromEnv;
+  if (fromEnv && fromEnv.length >= 6) return { senha: fromEnv, gerada: false };
   const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
   const groups = [0, 1, 2].map(() =>
     Array.from(crypto.randomBytes(4))
       .map((b) => alphabet[b % alphabet.length])
       .join("")
   );
-  return groups.join("-");
+  return { senha: groups.join("-"), gerada: true };
 }
 
-export async function seedIfEmpty() {
+/**
+ * Cria o banco inicial. Devolve a senha do ADMIN quando ela foi gerada
+ * agora (primeiro boot ou ESTANTE_RESET_ADMIN=1), para o processo principal
+ * mostrar uma única vez na tela; senão devolve null.
+ */
+export async function seedIfEmpty(): Promise<string | null> {
   const db = getDb();
+  let senhaParaMostrar: string | null = null;
 
   const userCount = (
     db.prepare(`SELECT COUNT(*) AS c FROM users`).get() as { c: number }
   ).c;
-  const senha = adminPassword();
   if (userCount === 0) {
+    const { senha, gerada } = adminPassword();
     db.prepare(
-      `INSERT INTO users (username, email, password_hash, role, theme)
-       VALUES (?, ?, ?, ?, ?)`
-    ).run("ADMIN", "admin@estante.local", hashPassword(senha), "admin", "light");
-    console.log(
-      "[seed] ADMIN criado. Senha inicial (visível só neste console): " +
-        senha
+      `INSERT INTO users (username, email, password_hash, role, theme, must_change_password)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(
+      "ADMIN",
+      "admin@estante.local",
+      hashPassword(senha),
+      "admin",
+      "light",
+      gerada ? 1 : 0
     );
-    console.log(
-      "[seed] Para fixar a senha, use a env ESTANTE_ADMIN_PASSWORD."
-    );
+    console.log("[seed] ADMIN criado.");
+    if (gerada) senhaParaMostrar = senha;
   } else if (process.env.ESTANTE_RESET_ADMIN === "1") {
     // Recuperação de emergência: só reseta a senha se pedido explicitamente.
+    const { senha, gerada } = adminPassword();
     db.prepare(
-      `UPDATE users SET password_hash = ?, username = 'ADMIN' WHERE LOWER(username) = 'admin'`
-    ).run(hashPassword(senha));
-    console.log(
-      "[seed] Senha do ADMIN resetada (ESTANTE_RESET_ADMIN=1). Nova senha: " +
-        senha
-    );
+      `UPDATE users SET password_hash = ?, username = 'ADMIN', must_change_password = ?
+       WHERE LOWER(username) = 'admin'`
+    ).run(hashPassword(senha), gerada ? 1 : 0);
+    // A troca de senha encerra as sessões antigas do ADMIN.
+    db.prepare(
+      `DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE LOWER(username) = 'admin')`
+    ).run();
+    console.log("[seed] Senha do ADMIN resetada (ESTANTE_RESET_ADMIN=1).");
+    if (gerada) senhaParaMostrar = senha;
   }
 
   const catCount = (
     db.prepare(`SELECT COUNT(*) AS c FROM categories`).get() as { c: number }
   ).c;
-  if (catCount > 0) return;
+  if (catCount > 0) return senhaParaMostrar;
 
   let order = 0;
   for (const c of SEED) {
@@ -202,4 +214,5 @@ export async function seedIfEmpty() {
     }
   }
   console.log("[seed] Categorias e ebooks iniciais inseridos.");
+  return senhaParaMostrar;
 }

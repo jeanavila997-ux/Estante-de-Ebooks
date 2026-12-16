@@ -131,6 +131,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/manifest.webmanifest")
       return serveStatic(res, "manifest.webmanifest");
     if (req.method === "GET" && p === "/sw.js") return serveStatic(res, "sw.js");
+    // DOMPurify (já é dependência do app) para limpar o HTML dos ebooks no leitor.
+    if (req.method === "GET" && p === "/vendor/purify.min.js") {
+      const purify = path.join(ROOT, "node_modules", "dompurify", "dist", "purify.min.js");
+      if (!fs.existsSync(purify)) return send(res, 404, "rode npm install no app");
+      return send(res, 200, fs.readFileSync(purify), {
+        "Content-Type": "text/javascript; charset=utf-8",
+      });
+    }
     if (req.method === "GET" && /^\/(icon-192|icon-512|apple-touch-icon)\.png$/.test(p))
       return serveStatic(res, p.slice(1));
 
@@ -140,6 +148,10 @@ const server = http.createServer(async (req, res) => {
       const u = auth.getUserByUsername(String(username || ""));
       if (!u || !auth.verifyPassword(String(password || ""), u.password_hash))
         return sendJson(res, 401, { error: "Usuário ou senha inválidos." });
+      if (u.must_change_password)
+        return sendJson(res, 403, {
+          error: "Troque a senha inicial no app do computador (Configurações) antes de entrar pelo iPhone.",
+        });
       const token = auth.signToken({ sub: u.id, username: u.username, role: u.role });
       auth.saveSession(token, u.id);
       return sendJson(res, 200, { token, user: auth.publicUser(u) });
@@ -200,7 +212,11 @@ const server = http.createServer(async (req, res) => {
     return send(res, 404, "rota não encontrada");
   } catch (e) {
     const msg = e && e.message ? e.message : "erro";
-    const code = /sessão|token|restrito|administrador/i.test(msg) ? 401 : 500;
+    const code = /sessão|token|restrito|administrador/i.test(msg)
+      ? 401
+      : /senha/i.test(msg)
+        ? 403
+        : 500;
     return sendJson(res, code, { error: msg });
   }
 });

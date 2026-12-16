@@ -6,6 +6,8 @@ export interface User {
   email: string | null;
   role: Role;
   theme: "light" | "dark";
+  /** true enquanto o usuário ainda usa a senha inicial e precisa trocá-la. */
+  must_change_password: boolean;
   created_at: string;
   last_login: string | null;
 }

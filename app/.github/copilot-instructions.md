@@ -47,7 +47,7 @@ Two separate TypeScript projects compiled independently, joined only by `shared/
     (no migration system — schema changes are additive `ALTER`/`CREATE` statements added
     here).
   - `main/db/seed.ts` — creates the default admin user (`ADMIN`, with a randomly generated
-    password printed to the console, or `ESTANTE_ADMIN_PASSWORD` if set) only if the
+    password shown once in a dialog, or `ESTANTE_ADMIN_PASSWORD` if set) only if the
     `users` table is empty, and seeds ebook categories from a hardcoded `SEED` array.
     Admin password is only reset when `ESTANTE_RESET_ADMIN=1` (emergency recovery).
   - `main/auth/index.ts` — bcrypt hashing + JWT signing/verification + a `sessions` table

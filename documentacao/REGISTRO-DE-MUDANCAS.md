@@ -55,3 +55,18 @@ Feito a partir da revisão do repositório público no GitHub (após merge do PR
 - Documentação atualizada (`AGENTS.md`, `README.md` do app, `copilot-instructions.md`) para refletir
   a nova geração de senha.
 - Validado com `npm run typecheck` e `npm run build`.
+
+## 2026-12-16 — Troca obrigatória da senha inicial e leitor do iPhone
+
+- **Senha inicial visível**: o app abre sem console (`electron.exe`), então a senha aleatória do
+  primeiro boot (e do `ESTANTE_RESET_ADMIN=1`) passa a aparecer numa janela, uma única vez. Não é
+  gravada em disco nem impressa no console.
+- **Troca obrigatória no primeiro login**: nova coluna `users.must_change_password` (com migração
+  para bancos antigos). Enquanto estiver ligada, o backend só aceita a troca de senha e o app
+  redireciona para Configurações; o servidor do iPhone recusa o login. A nova senha precisa ser
+  diferente da atual. O reset do ADMIN também encerra as sessões antigas dele.
+- **Leitor do iPhone**: o HTML/Markdown do ebook passa pelo DOMPurify (mesma configuração do
+  `HtmlReader.tsx`) e o quadro do leitor perde `allow-same-origin` e `allow-scripts`, então um
+  ebook não roda código nem lê o token salvo no aparelho. O DOMPurify é servido de
+  `node_modules` em `/vendor/purify.min.js`; sem ele, o texto aparece como texto puro.
+  Cache do service worker vai para `estante-mobile-v3`.

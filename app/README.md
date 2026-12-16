@@ -69,9 +69,11 @@ O leitor embutido suporta **PDF** (react-pdf), **HTML** e **Markdown** (sanitiza
 
 ### Credenciais Padrão
 - **Usuário**: `ADMIN`
-- **Senha**: gerada aleatoriamente no primeiro boot e impressa **uma única vez**
-  no console (ou defina `ESTANTE_ADMIN_PASSWORD`). Para redefinir, inicie com
-  `ESTANTE_RESET_ADMIN=1`. Troque em Configurações após o primeiro login.
+- **Senha**: gerada aleatoriamente no primeiro boot e mostrada **uma única vez**
+  numa janela do app (não fica gravada em disco). Ou defina `ESTANTE_ADMIN_PASSWORD`
+  antes do primeiro boot. Para redefinir, inicie com `ESTANTE_RESET_ADMIN=1`.
+- Com a senha aleatória, o **primeiro login obriga a criar uma senha nova**: até lá
+  só a tela de Configurações funciona, e o iPhone não deixa entrar.
 
 ---
 

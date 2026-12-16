@@ -97,14 +97,29 @@
     <iframe id="reader-frame" sandbox="allow-same-origin allow-scripts allow-popups"></iframe>
   </div>
 
+  <script src="/vendor/purify.min.js"></script>
   <script>
     const API = "";
-    const READER_SANDBOX = "allow-same-origin allow-scripts allow-popups";
+    // Sem allow-same-origin e sem allow-scripts: o ebook não roda código nem
+    // enxerga o login salvo neste aparelho. Links abrem em outra aba.
+    const READER_SANDBOX = "allow-popups allow-popups-to-escape-sandbox";
     let token = localStorage.getItem("estante-token") || "";
     let me = null;
 
     const el = (id) => document.getElementById(id);
     const esc = (s) => (s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // Mesma limpeza do leitor do computador (HtmlReader.tsx).
+    function sanitizeHtml(html) {
+      if (window.DOMPurify && typeof window.DOMPurify.sanitize === "function") {
+        return window.DOMPurify.sanitize(html, {
+          WHOLE_DOCUMENT: false,
+          FORBID_TAGS: ["form", "input", "button", "iframe", "object", "embed"],
+        });
+      }
+      // Sem o DOMPurify, mostra como texto puro: nunca HTML cru.
+      return `<pre style="white-space:pre-wrap">${esc(html)}</pre>`;
+    }
 
     let offline = false;
     function setOffline(isOffline) {
@@ -232,6 +247,8 @@
           frame.src = body;
           return;
         }
+        if (c.format === "md") body = mdToHtml(body);
+        body = sanitizeHtml(body);
         frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <base target="_blank">

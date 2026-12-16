@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "./store/auth";
 import { useBootstrap } from "./lib/useBootstrap";
 import Login from "./routes/Login";
@@ -11,7 +11,13 @@ import AppLayout from "./components/AppLayout";
 
 function Protected({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token);
+  const mustChange = useAuthStore((s) => !!s.user?.must_change_password);
+  const location = useLocation();
   if (!token) return <Navigate to="/login" replace />;
+  // Senha inicial ainda não trocada: só a tela de Configurações fica liberada.
+  if (mustChange && location.pathname !== "/settings") {
+    return <Navigate to="/settings" replace />;
+  }
   return <>{children}</>;
 }
 

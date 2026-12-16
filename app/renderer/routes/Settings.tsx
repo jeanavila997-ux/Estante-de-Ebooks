@@ -26,10 +26,11 @@ export default function Settings() {
   const [pwErr, setPwErr] = useState<string | null>(null);
 
   const isAdmin = user?.role === "admin";
+  const mustChange = !!user?.must_change_password;
 
   useEffect(() => {
-    if (isAdmin) refreshUsers();
-  }, [isAdmin]);
+    if (isAdmin && !mustChange) refreshUsers();
+  }, [isAdmin, mustChange]);
 
   async function refreshUsers() {
     setLoadingUsers(true);
@@ -87,10 +88,15 @@ export default function Settings() {
       setPwErr("A nova senha precisa ter pelo menos 6 caracteres.");
       return;
     }
+    if (pw.next === pw.current) {
+      setPwErr("A nova senha precisa ser diferente da atual.");
+      return;
+    }
     try {
       await api.settings.changePassword(pw.current, pw.next);
       setPwMsg("Senha alterada com sucesso.");
       setPw({ current: "", next: "" });
+      if (mustChange) updateUser({ must_change_password: false });
     } catch (e: any) {
       setPwErr(e?.message ?? "Falha ao trocar senha.");
     }
@@ -98,6 +104,15 @@ export default function Settings() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6">
+      {mustChange && (
+        <div
+          role="alert"
+          className="text-sm bg-destructive/10 text-destructive px-4 py-3 rounded-md"
+        >
+          Crie uma senha nova para continuar. A senha inicial só vale para o
+          primeiro acesso; o resto do app libera depois da troca.
+        </div>
+      )}
       <header>
         <h1 className="text-2xl font-serif font-bold">Configurações</h1>
         <p className="text-sm text-muted-foreground mt-1">
