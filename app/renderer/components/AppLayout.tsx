@@ -155,7 +155,7 @@ export default function AppLayout() {
       </nav>
 
       <main className="flex-1 overflow-auto scrollbar-thin bg-background pb-16 md:pb-0">
-        <div key={location.pathname} className="animate-fade-in h-full">
+        <div key={location.pathname} className="animate-route-in h-full">
           <Outlet />
         </div>
       </main>

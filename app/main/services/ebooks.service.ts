@@ -7,7 +7,7 @@ import type { AuthContext } from "../ipc/auth-context";
 import type { Ebook, EbookContent, EbookStatus, EbookUpdate } from "../../shared/types";
 
 const VALID_STATUS: EbookStatus[] = ["rascunho", "pronto", "publicado", "verificar"];
-const ALLOWED_EXTENSIONS = [".pdf", ".html", ".htm", ".md"];
+const ALLOWED_EXTENSIONS = [".pdf", ".html", ".htm", ".md", ".txt", ".epub"];
 const MAX_UPLOAD_BYTES = 200 * 1024 * 1024; // 200 MB
 
 function sanitizeFilename(name: string): string {
@@ -38,8 +38,10 @@ function getEbookRow(id: number): any {
 export function detectFormat(filePath: string): EbookContent["format"] {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === ".pdf") return "pdf";
+  if (ext === ".epub") return "epub";
   if (ext === ".html" || ext === ".htm") return "html";
   if (ext === ".md") return "md";
+  if (ext === ".txt") return "txt";
   throw new Error(`Formato não suportado: ${ext || "(sem extensão)"}`);
 }
 
@@ -126,7 +128,7 @@ export function openEbookContent(ctx: AuthContext, id: number): EbookContent {
     throw new Error("Arquivo não encontrado no disco: " + row.file_path);
   }
   const format = detectFormat(row.file_path);
-  if (format === "pdf") {
+  if (format === "pdf" || format === "epub") {
     const buf = fs.readFileSync(row.file_path);
     return { format, name: row.title, data: new Uint8Array(buf) };
   }
@@ -148,7 +150,9 @@ export function uploadEbook(ctx: AuthContext, args: UploadArgs): Ebook {
   const safe = sanitizeFilename(args.fileName);
   const ext = path.extname(safe).toLowerCase();
   if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    throw new Error(`Extensão não permitida (${ext || "nenhuma"}). Use PDF, HTML ou MD.`);
+    throw new Error(
+      `Extensão não permitida (${ext || "nenhuma"}). Use PDF, EPUB, HTML, MD ou TXT.`
+    );
   }
   const bytes =
     args.fileData instanceof Uint8Array

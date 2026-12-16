@@ -40,12 +40,12 @@ export interface Ebook {
   updated_at: string;
 }
 
-export type EbookFormat = "pdf" | "html" | "md";
+export type EbookFormat = "pdf" | "html" | "md" | "epub" | "txt";
 
 export interface EbookContent {
   format: EbookFormat;
   name: string;
-  /** PDF chega como Uint8Array; HTML/MD como string UTF-8. */
+  /** PDF/EPUB chegam como Uint8Array; HTML/MD/TXT como string UTF-8. */
   data: Uint8Array | string;
 }
 

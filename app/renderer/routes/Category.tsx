@@ -126,7 +126,7 @@ export default function CategoryPage() {
           <label className="cursor-pointer">
             <input
               type="file"
-              accept=".pdf,.html,.htm,.md"
+              accept=".pdf,.html,.htm,.md,.txt,.epub"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];

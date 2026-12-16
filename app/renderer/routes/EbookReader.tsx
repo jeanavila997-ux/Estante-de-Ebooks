@@ -7,6 +7,8 @@ import { api } from "../lib/api";
 import PdfReader from "../components/reader/PdfReader";
 import HtmlReader from "../components/reader/HtmlReader";
 import MarkdownReader from "../components/reader/MarkdownReader";
+import EpubReader from "../components/reader/EpubReader";
+import TxtReader from "../components/reader/TxtReader";
 
 export default function EbookReader() {
   const { ebookId } = useParams();
@@ -151,6 +153,22 @@ export default function EbookReader() {
         {content && !error && content.format === "md" && (
           <MarkdownReader
             content={content.data as string}
+            title={content.name}
+            initialProgress={initialProgress}
+            onProgress={handleProgress}
+          />
+        )}
+        {content && !error && content.format === "epub" && (
+          <EpubReader
+            data={content.data as Uint8Array}
+            title={content.name}
+            initialProgress={initialProgress}
+            onProgress={handleProgress}
+          />
+        )}
+        {content && !error && content.format === "txt" && (
+          <TxtReader
+            data={content.data as string}
             title={content.name}
             initialProgress={initialProgress}
             onProgress={handleProgress}
