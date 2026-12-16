@@ -70,3 +70,17 @@ Feito a partir da revisão do repositório público no GitHub (após merge do PR
   ebook não roda código nem lê o token salvo no aparelho. O DOMPurify é servido de
   `node_modules` em `/vendor/purify.min.js`; sem ele, o texto aparece como texto puro.
   Cache do service worker vai para `estante-mobile-v3`.
+
+## 2026-12-16 — Senha via .env local + gerência de logins
+
+- **Suporte a `.env` local** em `config.ts` (`loadLocalEnv`): lê `<userData>/.env` e `<cwd>/.env`
+  (não versionados), sem sobrescrever env já definida. Com isso é possível fixar
+  `ESTANTE_ADMIN_PASSWORD` na máquina do usuário sem comitar segredo nenhum.
+- O seed do ADMIN passa a respeitar esse `.env` automaticamente (`initDatabase → getDbPath →
+  getConfig → loadLocalEnv` roda antes de `seedIfEmpty`).
+- **Aba "Usuários" na Administração** (`UsersPanel.tsx`): cria logins (usuário/email/senha/perfil),
+  lista os existentes e remove (com confirmação; o próprio usuário é bloqueado). Usa os IPC
+  `users:*` já existentes — faltava apenas a interface.
+- Documentação (README do app, AGENTS.md) atualizada.
+- Arquivos `.env` locais criados na máquina do usuário com a senha escolhida — fora do repositório.
+- Validado com `npm run typecheck` e `npm run build`.
