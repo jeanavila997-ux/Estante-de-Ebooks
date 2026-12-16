@@ -86,6 +86,11 @@ export default {
           from: { transform: "rotateY(-176deg)" },
           to: { transform: "rotateY(0deg)" },
         },
+        "flip-shade": {
+          from: { opacity: "0" },
+          "45%": { opacity: "0.38" },
+          to: { opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -93,6 +98,7 @@ export default {
         "fade-in": "fade-in 0.2s ease-out",
         "flip-next": "flip-next 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
         "flip-prev": "flip-prev 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
+        "flip-shade": "flip-shade 0.8s cubic-bezier(0.42, 0, 0.35, 1) forwards",
       },
     },
   },
