@@ -29,6 +29,9 @@
 credentials*.json
 secrets*.json
 
+# Dados locais de agentes/sessões
+.claude/
+
 # Dependências e artefatos de desenvolvimento
 node_modules/
 dist/

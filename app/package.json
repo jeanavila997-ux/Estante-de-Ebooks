@@ -20,7 +20,6 @@
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@supabase/server": "^1.4.1",
     "bcryptjs": "^2.4.3",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
@@ -80,7 +79,7 @@
     }
   },
   "allowScripts": {
-    "electron@43.2.0": true,
-    "esbuild@0.25.0": true
+    "esbuild@0.25.0": true,
+    "electron@43.9.2": true
   }
 }
