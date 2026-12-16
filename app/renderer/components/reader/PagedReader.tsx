@@ -102,6 +102,7 @@ export default function PagedReader({
   const [manual, setManual] = useState<number | null>(null);
   const [flip, setFlip] = useState<Flip | null>(null);
   const flipTimer = useRef<number | null>(null);
+  const wheelLock = useRef(0);
   const lastPct = useRef<number | null>(null);
   // Página restaurada, congelada na primeira paginação completa.
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -162,6 +163,30 @@ export default function PagedReader({
     []
   );
 
+  // Navegação por teclado: setas, PgUp/PgDn e espaço viram a folha.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (
+        t &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
+          t.isContentEditable)
+      )
+        return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const vai = e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ";
+      const volta = e.key === "ArrowLeft" || e.key === "PageUp";
+      if (!vai && !volta) return;
+      e.preventDefault();
+      turn(vai ? "next" : "prev");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, total, flip]);
+
   useEffect(() => {
     if (total === 0) return;
     const pct = Math.round(((index + 1) / total) * 100);
@@ -180,6 +205,15 @@ export default function PagedReader({
     setFlip({ from: index, to, dir });
     if (flipTimer.current) window.clearTimeout(flipTimer.current);
     flipTimer.current = window.setTimeout(() => setFlip(null), FLIP_MS);
+  }
+
+  // Swipe horizontal (trackpad): arrastar p/ esquerda avança, p/ direita volta.
+  function handleWheel(e: React.WheelEvent) {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // roda vertical rola o conteúdo
+    const now = Date.now();
+    if (Math.abs(e.deltaX) < 25 || now - wheelLock.current < 600) return;
+    wheelLock.current = now;
+    turn(e.deltaX > 0 ? "next" : "prev");
   }
 
   function content(i: number): ReactNode {
@@ -235,6 +269,7 @@ export default function PagedReader({
       <div
         ref={bodyRef}
         className="relative flex-1 min-h-0 overflow-auto scrollbar-thin bg-muted/30"
+        onWheel={handleWheel}
       >
         {total === 0 ? (
           <div className="absolute inset-0 grid place-items-center text-muted-foreground">
@@ -270,6 +305,7 @@ export default function PagedReader({
                     box={box}
                     pageNo={frontIndex + 1}
                     title={title}
+                    shade
                     style={{ backfaceVisibility: "hidden", boxShadow: LEAF_SHADOW }}
                   >
                     {content(frontIndex)}
@@ -287,6 +323,45 @@ export default function PagedReader({
                     {content(backIndex)}
                   </Sheet>
                 </div>
+              )}
+
+              {/* Bordas clicáveis, como num livro impresso: direita avança,
+                  esquerda volta; o chevron aparece no hover. */}
+              {total > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Página anterior"
+                    disabled={index <= 0}
+                    onClick={() => turn("prev")}
+                    className={cn(
+                      "absolute inset-y-0 left-0 z-10 w-[14%] transition-opacity",
+                      index <= 0 ? "cursor-default" : "cursor-pointer"
+                    )}
+                  >
+                    {index > 0 && (
+                      <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-background/85 text-foreground shadow opacity-0 transition-opacity duration-200 hover:opacity-100">
+                        <ChevronLeft className="h-5 w-5" />
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Próxima página"
+                    disabled={index >= total - 1}
+                    onClick={() => turn("next")}
+                    className={cn(
+                      "absolute inset-y-0 right-0 z-10 w-[14%] transition-opacity",
+                      index >= total - 1 ? "cursor-default" : "cursor-pointer"
+                    )}
+                  >
+                    {index < total - 1 && (
+                      <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-background/85 text-foreground shadow opacity-0 transition-opacity duration-200 hover:opacity-100">
+                        <ChevronRight className="h-5 w-5" />
+                      </span>
+                    )}
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -322,12 +397,15 @@ function Sheet({
   pageNo,
   title,
   style,
+  shade,
   children,
 }: {
   box: PageBox;
   pageNo: number;
   title: string;
   style?: CSSProperties;
+  /** Sombra que acompanha a folha durante a virada. */
+  shade?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -340,6 +418,13 @@ function Sheet({
       }}
     >
       <div className="flex-1 min-h-0 overflow-auto scrollbar-thin">{children}</div>
+      {shade && (
+        <div
+          aria-hidden
+          className="animate-flip-shade pointer-events-none absolute inset-0 bg-black motion-reduce:hidden"
+          style={{ borderRadius: "2px 8px 8px 2px" }}
+        />
+      )}
       <div
         className="flex-none flex items-center justify-between gap-4 border-t border-border pt-2.5 text-[11px] text-muted-foreground"
         style={{ height: FOOTER_H }}
