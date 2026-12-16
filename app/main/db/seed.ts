@@ -1,6 +1,7 @@
 import { getDb } from "./connection";
 import { hashPassword } from "../auth";
 import { getEbooksDir } from "../config";
+import crypto from "node:crypto";
 
 interface SeedEbook {
   title: string;
@@ -123,24 +124,51 @@ const SEED: SeedCategory[] = [
   },
 ];
 
+/**
+ * Senha inicial do ADMIN: variável de ambiente ESTANTE_ADMIN_PASSWORD,
+ * senão uma senha legível aleatória (impressa uma única vez no console).
+ * Nenhuma senha padrão é fixada no código-fonte.
+ */
+function adminPassword(): string {
+  const fromEnv = process.env.ESTANTE_ADMIN_PASSWORD;
+  if (fromEnv && fromEnv.length >= 6) return fromEnv;
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const groups = [0, 1, 2].map(() =>
+    Array.from(crypto.randomBytes(4))
+      .map((b) => alphabet[b % alphabet.length])
+      .join("")
+  );
+  return groups.join("-");
+}
+
 export async function seedIfEmpty() {
   const db = getDb();
 
   const userCount = (
     db.prepare(`SELECT COUNT(*) AS c FROM users`).get() as { c: number }
   ).c;
+  const senha = adminPassword();
   if (userCount === 0) {
     db.prepare(
       `INSERT INTO users (username, email, password_hash, role, theme)
        VALUES (?, ?, ?, ?, ?)`
-    ).run("ADMIN", "admin@estante.local", hashPassword("201502"), "admin", "light");
-    console.log("[seed] ADMIN criado (ADMIN / 201502)");
+    ).run("ADMIN", "admin@estante.local", hashPassword(senha), "admin", "light");
+    console.log(
+      "[seed] ADMIN criado. Senha inicial (visível só neste console): " +
+        senha
+    );
+    console.log(
+      "[seed] Para fixar a senha, use a env ESTANTE_ADMIN_PASSWORD."
+    );
   } else if (process.env.ESTANTE_RESET_ADMIN === "1") {
     // Recuperação de emergência: só reseta a senha se pedido explicitamente.
     db.prepare(
       `UPDATE users SET password_hash = ?, username = 'ADMIN' WHERE LOWER(username) = 'admin'`
-    ).run(hashPassword("201502"));
-    console.log("[seed] Senha do ADMIN resetada (ESTANTE_RESET_ADMIN=1)");
+    ).run(hashPassword(senha));
+    console.log(
+      "[seed] Senha do ADMIN resetada (ESTANTE_RESET_ADMIN=1). Nova senha: " +
+        senha
+    );
   }
 
   const catCount = (

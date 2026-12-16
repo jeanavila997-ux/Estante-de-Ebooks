@@ -46,7 +46,8 @@ Two separate TypeScript projects compiled independently, joined only by `shared/
   - `main/db/schema.ts` — raw `CREATE TABLE IF NOT EXISTS` SQL run on every startup
     (no migration system — schema changes are additive `ALTER`/`CREATE` statements added
     here).
-  - `main/db/seed.ts` — creates the default admin user (`ADMIN` / `201502`) only if the
+  - `main/db/seed.ts` — creates the default admin user (`ADMIN`, with a randomly generated
+    password printed to the console, or `ESTANTE_ADMIN_PASSWORD` if set) only if the
     `users` table is empty, and seeds ebook categories from a hardcoded `SEED` array.
     Admin password is only reset when `ESTANTE_RESET_ADMIN=1` (emergency recovery).
   - `main/auth/index.ts` — bcrypt hashing + JWT signing/verification + a `sessions` table
@@ -112,7 +113,7 @@ Two separate TypeScript projects compiled independently, joined only by `shared/
   (configured in both `tsconfig.json` and `vite.config.ts`); `main/` code uses
   relative imports plus `@shared/*` (configured in `tsconfig.main.json`) since it isn't
   bundled.
-- Default login is `ADMIN` / `201502` (see `main/db/seed.ts`); the DB is a single local
+- Default login is `ADMIN` / the password printed by the seed on first boot (see `main/db/seed.ts`); the DB is a single local
   SQLite file, not shared/networked — there's no multi-instance or server concern here.
 - Ebook status doubles as client visibility: `publicado` = visible to `user` role;
   `rascunho`/`pronto`/`verificar` are admin-internal. Enforce this in services, not just UI.

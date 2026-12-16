@@ -48,8 +48,9 @@ function createWindow() {
   }
 
   // ESTANTE_DEBUG_OPEN=<id> loga como ADMIN e abre o leitor do ebook <id>.
+  // SOMENTE desenvolvimento: nunca em build de produção.
   const debugOpen = process.env.ESTANTE_DEBUG_OPEN;
-  if (debugOpen) {
+  if (isDev && debugOpen) {
     mainWindow.webContents.once("did-finish-load", async () => {
       try {
         const { getUserByUsername, signToken, saveSession, publicUser } =
