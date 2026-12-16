@@ -34,3 +34,24 @@
 - Removido `components/reader/ScrollReader.tsx`, que não tinha mais uso depois da paginação em colunas.
 - Não implementados nesta etapa: ganchos de 6 segundos e as duas pausas ativas (mini-teste e playground). Dependem de decisão sobre onde esse conteúdo entra nos ebooks.
 - Validado com `npm run typecheck` e `npm run build`, e no navegador com um `window.api` simulado (paginação, virada, PDF e layout de celular).
+
+## 2026-12-16 — Revisão de segurança do repositório
+
+Feito a partir da revisão do repositório público no GitHub (após merge do PR #6):
+
+- **Senha padrão removida do código**: `seed.ts` não fixa mais senha no fonte. A senha inicial do
+  ADMIN agora vem de `ESTANTE_ADMIN_PASSWORD` ou é gerada aleatoriamente e impressa uma única vez
+  no console. `ESTANTE_RESET_ADMIN=1` segue funcionando, também com a mesma lógica.
+- **Backdoor de debug restrito a desenvolvimento**: `ESTANTE_DEBUG_OPEN` (login automático como
+  ADMIN) agora exige `NODE_ENV=development`; em build de produção não faz nada.
+- **Hardening do servidor mobile**: `serveStatic` valida com `path.resolve` que o caminho pedid
+  fica dentro de `PUBLIC`, bloqueando `../`; comentário documenta que o token via `?t=` é
+  exclusivo dos endpoints de arquivo (iframe/img do leitor).
+- **Skill órfã removida**: `app/.agents/skills/supabase-server/` e `skills-lock.json` zerados —
+  a dependência `@supabase/server` já foi removida do projeto.
+- **LICENSE (MIT)** adicionada na raiz, coerente com `"license": "MIT"` do `package.json`.
+- **CI**: `.github/workflows/ci.yml` — `npm ci` (sem binário do Electron) + `typecheck` + `build`
+  em cada PR e push em `main`, rodando em `windows-latest`.
+- Documentação atualizada (`AGENTS.md`, `README.md` do app, `copilot-instructions.md`) para refletir
+  a nova geração de senha.
+- Validado com `npm run typecheck` e `npm run build`.

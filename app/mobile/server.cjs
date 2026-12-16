@@ -64,6 +64,8 @@ function readBody(req) {
 function bearer(req, url) {
   const h = req.headers["authorization"];
   if (h && h.startsWith("Bearer ")) return h.slice(7);
+  // Nota: ?t= na query é usado APENAS pelo <iframe>/<img> do leitor móvel,
+  // que não consegue enviar headers. Limitar a esses endpoints (ver rotas).
   return url.searchParams.get("t") || "";
 }
 function ctxFrom(req, url) {
@@ -71,7 +73,12 @@ function ctxFrom(req, url) {
 }
 
 function serveStatic(res, file) {
-  const full = path.join(PUBLIC, file);
+  // Hardening: caminho precisa ficar dentro de PUBLIC (bloqueia ../ via URL).
+  const ROOT = path.resolve(PUBLIC);
+  const full = path.resolve(PUBLIC, file);
+  if (full !== ROOT && !full.startsWith(ROOT + path.sep)) {
+    return send(res, 403, "acesso negado");
+  }
   if (!fs.existsSync(full)) return send(res, 404, "não encontrado");
   const ct = MIME[path.extname(full).toLowerCase()] || "application/octet-stream";
   send(res, 200, fs.readFileSync(full), { "Content-Type": ct });
