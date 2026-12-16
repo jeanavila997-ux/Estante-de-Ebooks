@@ -55,3 +55,16 @@ Feito a partir da revisão do repositório público no GitHub (após merge do PR
 - Documentação atualizada (`AGENTS.md`, `README.md` do app, `copilot-instructions.md`) para refletir
   a nova geração de senha.
 - Validado com `npm run typecheck` e `npm run build`.
+
+## 2026-12-16 — Senha via .env local + gerência de logins
+
+- **Suporte a `.env` local** em `config.ts` (`loadLocalEnv`): lê `<userData>/.env` e `<cwd>/.env`
+  (não versionados), sem sobrescrever env já definida. Com isso é possível fixar
+  `ESTANTE_ADMIN_PASSWORD` na máquina do usuário sem comitar segredo nenhum.
+- O seed do ADMIN passa a respeitar esse `.env` automaticamente (bootstrap chama `getConfig`/`loadLocalEnv` antes de `seedIfEmpty`).
+- **Aba "Usuários" na Administração** (`UsersPanel.tsx`): cria logins (usuário/email/senha/perfil),
+  lista logins existentes e remove (com confirmação; próprio usuário é bloqueado). Usa os IPC
+  `users:*` já existentes e expostos no preload/API, que só admin era que não tinha interface.
+- Documentação (README do app, AGENTS.md) atualizada.
+- Arquivos `.env` locais criados na máquina do usuário com a senha escolhida — fora do repositório.
+- Validado com `npm run typecheck` e `npm run build`.

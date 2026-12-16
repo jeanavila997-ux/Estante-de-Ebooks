@@ -69,9 +69,12 @@ O leitor embutido suporta **PDF** (react-pdf), **HTML** e **Markdown** (sanitiza
 
 ### Credenciais Padrão
 - **Usuário**: `ADMIN`
-- **Senha**: gerada aleatoriamente no primeiro boot e impressa **uma única vez**
-  no console (ou defina `ESTANTE_ADMIN_PASSWORD`). Para redefinir, inicie com
-  `ESTANTE_RESET_ADMIN=1`. Troque em Configurações após o primeiro login.
+- **Senha**: vem de `ESTANTE_ADMIN_PASSWORD` (env ou arquivo local `.env`), senão é gerada
+  aleatoriamente e impressa **uma única vez** no console. Os arquivos `.env` são lidos de
+  `<userData>/.env` e `<cwd>/.env` — nunca versionados.
+- Para redefinir, inicie com `ESTANTE_RESET_ADMIN=1` (senha nova também vem de
+  `ESTANTE_ADMIN_PASSWORD`). Troque em Configurações após o primeiro login.
+- Criar/gerenciar logins: aba **Administração → Usuários** (só admin).
 
 ---
 

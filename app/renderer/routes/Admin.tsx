@@ -18,8 +18,9 @@ import { cn } from "../lib/utils";
 import ImportDropzone from "../components/admin/ImportDropzone";
 import EbookFormDialog from "../components/admin/EbookFormDialog";
 import CategoryFormDialog from "../components/admin/CategoryFormDialog";
+import UsersPanel from "../components/admin/UsersPanel";
 
-type Tab = "conteudo" | "categorias";
+type Tab = "conteudo" | "categorias" | "usuarios";
 
 const STATUS_OPTIONS: EbookStatus[] = ["rascunho", "pronto", "publicado", "verificar"];
 
@@ -152,6 +153,7 @@ export default function Admin() {
           [
             ["conteudo", "Conteúdo"],
             ["categorias", "Categorias"],
+            ["usuarios", "Usuários"],
           ] as [Tab, string][]
         ).map(([key, label]) => (
           <button
@@ -487,6 +489,8 @@ export default function Admin() {
           </div>
         </div>
       )}
+
+      {tab === "usuarios" && <UsersPanel />}
 
       {editingEbook && (
         <EbookFormDialog
