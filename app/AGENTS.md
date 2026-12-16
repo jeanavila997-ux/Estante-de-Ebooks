@@ -63,7 +63,8 @@ Runtime data lives under `%APPDATA%/estante-app/` (or `ESTANTE_USER_DATA`):
 | `ESTANTE_EBOOKS_DIR` | Ebook storage directory |
 | `ESTANTE_JWT_SECRET` | JWT secret (set on server) |
 | `ESTANTE_USER_DATA` | Base config dir (enables non-Electron/server mode) |
-| `ESTANTE_RESET_ADMIN=1` | Resets ADMIN password on next boot (random new password shown once in a dialog and printed nowhere else, or `ESTANTE_ADMIN_PASSWORD` if set) |
+| `ESTANTE_RESET_ADMIN=1` | Resets ADMIN password on next boot (`ESTANTE_ADMIN_PASSWORD` if set, else a random password shown once in a dialog) |
+| `ESTANTE_ADMIN_PASSWORD` | Password used when creating/resetting the ADMIN user (env var or local non-versioned `.env` file) |
 | `ESTANTE_DEBUG=1` | Mirrors renderer console logs to terminal |
 | `ESTANTE_DEBUG_OPEN=<id>` | Auto-logs in as ADMIN and opens ebook reader for that id |
 
