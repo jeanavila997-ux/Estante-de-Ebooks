@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role          TEXT DEFAULT 'user' CHECK(role IN ('admin','user')),
   theme         TEXT DEFAULT 'light',
+  must_change_password INTEGER NOT NULL DEFAULT 0,
   created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
   last_login    DATETIME
 );

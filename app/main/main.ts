@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import path from "node:path";
 import { registerAuthIpc } from "./ipc/auth.ipc";
 import { registerUsersIpc } from "./ipc/users.ipc";
@@ -13,9 +13,24 @@ const isDev = !!process.env.NODE_ENV && process.env.NODE_ENV === "development";
 
 let mainWindow: BrowserWindow | null = null;
 
-async function bootstrap() {
+async function bootstrap(): Promise<string | null> {
   initDatabase();
-  await seedIfEmpty();
+  return seedIfEmpty();
+}
+
+// O app abre sem console visível (electron.exe), então a senha gerada no
+// primeiro boot aparece numa janela, uma única vez. Ela não é gravada em disco.
+function mostrarSenhaInicial(senha: string) {
+  dialog.showMessageBoxSync({
+    type: "info",
+    title: "Estante de Ebooks — senha inicial",
+    message: "Senha inicial do administrador",
+    detail:
+      `Usuário: ADMIN\nSenha: ${senha}\n\n` +
+      "Anote agora: ela não será mostrada de novo. " +
+      "No primeiro login o app vai pedir para você criar uma senha nova.",
+    buttons: ["Anotei"],
+  });
 }
 
 function createWindow() {
@@ -125,7 +140,8 @@ function registerAllIpc() {
 }
 
 app.whenReady().then(async () => {
-  await bootstrap();
+  const senhaInicial = await bootstrap();
+  if (senhaInicial) mostrarSenhaInicial(senhaInicial);
   Menu.setApplicationMenu(null);
   registerAllIpc();
   createWindow();

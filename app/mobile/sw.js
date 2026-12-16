@@ -1,8 +1,8 @@
 // Service worker do PWA — app shell + cache de ebooks abertos.
 // Só é registrado em contexto seguro (HTTPS ou localhost); na rede Wi-Fi via
 // http a "Adicionar à Tela de Início" do iPhone funciona mesmo sem ele.
-const CACHE = "estante-mobile-v2";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
+const CACHE = "estante-mobile-v3";
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/vendor/purify.min.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -80,6 +80,7 @@ export function getUserById(id: number) {
         password_hash: string;
         role: "admin" | "user";
         theme: "light" | "dark";
+        must_change_password: number | null;
         created_at: string;
         last_login: string | null;
       }
@@ -98,6 +99,7 @@ export function publicUser(u: {
   email: string | null;
   role: "admin" | "user";
   theme: "light" | "dark";
+  must_change_password?: number | null;
   created_at: string;
   last_login: string | null;
 }) {
@@ -107,6 +109,7 @@ export function publicUser(u: {
     email: u.email,
     role: u.role,
     theme: u.theme,
+    must_change_password: !!u.must_change_password,
     created_at: u.created_at,
     last_login: u.last_login,
   };

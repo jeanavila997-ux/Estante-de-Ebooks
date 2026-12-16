@@ -63,7 +63,7 @@ Runtime data lives under `%APPDATA%/estante-app/` (or `ESTANTE_USER_DATA`):
 | `ESTANTE_EBOOKS_DIR` | Ebook storage directory |
 | `ESTANTE_JWT_SECRET` | JWT secret (set on server) |
 | `ESTANTE_USER_DATA` | Base config dir (enables non-Electron/server mode) |
-| `ESTANTE_RESET_ADMIN=1` | Resets ADMIN password on next boot (random new password, printed in the console, or `ESTANTE_ADMIN_PASSWORD` if set) |
+| `ESTANTE_RESET_ADMIN=1` | Resets ADMIN password on next boot (random new password shown once in a dialog and printed nowhere else, or `ESTANTE_ADMIN_PASSWORD` if set) |
 | `ESTANTE_DEBUG=1` | Mirrors renderer console logs to terminal |
 | `ESTANTE_DEBUG_OPEN=<id>` | Auto-logs in as ADMIN and opens ebook reader for that id |
 
@@ -86,7 +86,7 @@ Legacy compatibility: if `D:\DOWNLOADS\BANCO DE DADOS\estante.db` or `D:\DOWNLOA
 ## Gotchas
 
 - `initDatabase()` must run before any service call; Electron's `main.ts` calls it in `bootstrap()` and then `seedIfEmpty()`.
-- Default login: **ADMIN** / password printed by the seed on first boot (or set `ESTANTE_ADMIN_PASSWORD` before). Change it after first login.
+- Default login: **ADMIN** / random password shown once in a dialog on first boot (or set `ESTANTE_ADMIN_PASSWORD` before). With the random password, `users.must_change_password = 1` and the app only allows the password change until it is done.
 - The `.bat` launchers compile on first run if `dist\main\main\db\connection.js` is missing.
 - Mobile PWA currently runs only on the local network via the `mobile/server.cjs` server.
 
